@@ -1,0 +1,112 @@
+"""FastAPI application entry point."""
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.config import settings
+from app.routers import auth, billing, chat, contact, documents, invoices, meta, reports, tax, transactions
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("taxpilot")
+
+app = FastAPI(
+    title="TaxPilot AI",
+    version="0.1.0",
+    description="AI accounting and India taxation for individuals, freelancers and small businesses.",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
+)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    if settings.env == "production":
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload"
+        )
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_handler(request: Request, exc: RequestValidationError):
+    """Flatten pydantic errors into something a form can show next to a field."""
+    fields = []
+    for error in exc.errors():
+        loc = [str(p) for p in error.get("loc", []) if p not in ("body", "query", "path")]
+        fields.append({"field": ".".join(loc) or "request", "message": error.get("msg", "Invalid value")})
+    return JSONResponse(
+        status_code=422,
+        content={"error": "validation_failed", "message": fields[0]["message"] if fields else "Invalid input",
+                 "fields": fields},
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_handler(request: Request, exc: StarletteHTTPException):
+    detail = exc.detail
+    if isinstance(detail, dict):
+        return JSONResponse(status_code=exc.status_code, content={"error": "request_failed", **detail})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": "request_failed", "message": str(detail)},
+        headers=getattr(exc, "headers", None),
+    )
+
+
+for module in (auth, transactions, invoices, reports, tax, chat, documents, contact, billing, meta):
+    app.include_router(module.router)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if settings.env == "production" and settings.secret_key.startswith("dev-insecure-"):
+        raise RuntimeError(
+            "Refusing to start in production with a generated SECRET_KEY. "
+            "Set SECRET_KEY (and FIELD_ENCRYPTION_KEY) in the environment."
+        )
+    log.info(
+        "TaxPilot starting · env=%s · db=%s · ai=%s",
+        settings.env,
+        "postgres" if not settings.is_sqlite else "sqlite",
+        "on" if settings.ai_configured else "off",
+    )
+    yield
+
+
+app.router.lifespan_context = lifespan
+
+
+# --- serve the built frontend in production/preview --------------------------
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if DIST.exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def spa(full_path: str):
+        candidate = DIST / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(DIST / "index.html")
