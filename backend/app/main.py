@@ -101,6 +101,37 @@ app.router.lifespan_context = lifespan
 
 # --- serve the built frontend in production/preview --------------------------
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if not DIST.exists():
+    # A fresh clone has no compiled frontend (dist/ is git-ignored). Say so on
+    # the root URL instead of returning a bare 404 that looks like a broken app.
+    from fastapi.responses import HTMLResponse
+
+    @app.get("/", include_in_schema=False)
+    def frontend_not_built() -> HTMLResponse:
+        return HTMLResponse(
+            """<!doctype html><html lang="en-IN"><head><meta charset="utf-8">
+<title>TaxPilot AI — frontend not built yet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;background:#F2F5F9;color:#0B2545;
+margin:0;display:grid;place-items:center;min-height:100vh;padding:24px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:32px;
+max-width:560px;box-shadow:0 8px 24px -12px rgba(11,37,69,.18)}
+code{background:#F2F5F9;padding:2px 6px;border-radius:6px;font-size:13px}
+pre{background:#0B2545;color:#D6F2EA;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+a{color:#1B998B}</style></head><body><div class="card">
+<h1 style="margin:0 0 8px;font-size:20px">The API is running — the web app isn't built yet</h1>
+<p style="color:#2E4B72;line-height:1.6;margin:0 0 16px">This checkout has no
+<code>frontend/dist</code>. Build it once and this page becomes the app.</p>
+<pre>cd frontend
+npm install
+npm run build</pre>
+<p style="color:#2E4B72;line-height:1.6;margin:16px 0 0">Then reload. For hot
+reload instead, run <code>npm run dev</code> and open port 5173.</p>
+<p style="margin:16px 0 0;font-size:13px"><a href="/api/docs">API docs</a> ·
+<a href="/api/meta/health">Health</a></p></div></body></html>"""
+        )
+
+
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 

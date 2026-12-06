@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const BASE = 'https://8000-sbx-7c215e02fdff0ca25a871b15fb3e7a53.sandbox.westus2-prod.sspark.ai';
+const b = await chromium.launch();
+const ctx = await b.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto('/login');
+await p.getByRole('button', { name: /explore with demo data/i }).click();
+await p.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor({ timeout: 25000 });
+await p.waitForTimeout(1800);
+await p.screenshot({ path: '/tmp/TaxPilot live preview.png' });
+console.log('live url ok:', await p.title(), '| scrollY', await p.evaluate(() => window.scrollY));
+await b.close();
