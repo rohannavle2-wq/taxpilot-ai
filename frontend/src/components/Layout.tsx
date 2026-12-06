@@ -60,6 +60,8 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setOpen(false)
+    // Route change must start at the top, or a user lands mid-page.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
   }, [location.pathname])
 
   useEffect(() => {

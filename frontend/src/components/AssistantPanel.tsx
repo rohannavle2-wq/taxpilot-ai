@@ -28,7 +28,7 @@ export default function AssistantPanel({ compact = false }: { compact?: boolean 
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const endRef = useRef<HTMLDivElement | null>(null)
+  const listRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     api.chatStatus().then(setStatus).catch(() => setStatus(null))
@@ -47,7 +47,10 @@ export default function AssistantPanel({ compact = false }: { compact?: boolean 
   }, [])
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    // Scroll the message list only — never the page. `scrollIntoView` here
+    // would drag the whole dashboard down to the panel on first paint.
+    const list = listRef.current
+    if (list) list.scrollTop = list.scrollHeight
   }, [messages, busy])
 
   async function send(text: string) {
@@ -94,6 +97,7 @@ export default function AssistantPanel({ compact = false }: { compact?: boolean 
       </div>
 
       <div
+        ref={listRef}
         className={`flex-1 space-y-3 overflow-y-auto px-4 py-4 ${compact ? 'max-h-[320px] min-h-[220px]' : 'min-h-[380px]'}`}
       >
         {messages.length === 0 && !unconfigured ? (
@@ -196,7 +200,6 @@ export default function AssistantPanel({ compact = false }: { compact?: boolean 
           </div>
         ) : null}
         {error ? <ErrorNote>{error}</ErrorNote> : null}
-        <div ref={endRef} />
       </div>
 
       <form

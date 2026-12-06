@@ -8,6 +8,12 @@ import './index.css'
 
 initAnalytics()
 
+// Take scroll restoration away from the browser: the router resets scroll on
+// every navigation, and Chromium's own restoration fights it.
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual'
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>

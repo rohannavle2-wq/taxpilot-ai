@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ storageState: '.auth/demo.json', baseURL: 'http://127.0.0.1:8000', viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto('/'); await p.waitForTimeout(1800);
+await p.screenshot({ path: '/tmp/TaxPilot dashboard.png' });
+await p.goto('/tax'); await p.waitForTimeout(1600);
+await p.screenshot({ path: '/tmp/TaxPilot tax calculator.png' });
+const m = await b.newContext({ storageState: '.auth/demo.json', baseURL: 'http://127.0.0.1:8000', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const mp = await m.newPage();
+await mp.goto('/'); await mp.waitForTimeout(1800);
+await mp.screenshot({ path: '/tmp/TaxPilot dashboard mobile.png' });
+console.log('ok');
+await b.close();

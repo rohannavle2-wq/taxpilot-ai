@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ storageState: '.auth/demo.json', baseURL: 'http://127.0.0.1:8000', viewport: { width: 1280, height: 900 } });
+const p = await ctx.newPage();
+await p.goto('/tax'); await p.waitForTimeout(800);
+await p.goto('/'); await p.waitForTimeout(1500);
+console.log('scrollY', await p.evaluate(() => window.scrollY));
+console.log('h1', await p.locator('h1').first().textContent());
+console.log('top el', await p.evaluate(() => document.elementFromPoint(300, 200)?.textContent?.slice(0,60)));
+await b.close();
