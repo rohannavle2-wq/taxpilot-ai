@@ -6,7 +6,7 @@
       "localStorage": [
         {
           "name": "taxpilot.refresh",
-          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxNjlhMTIzNGI0Y2E0ODBkOTM4OTMxZjM1N2NlMzIzMSIsInR5cCI6InJlZnJlc2giLCJpYXQiOjE3OTY1MzUxNjcsImV4cCI6MTc5Nzc0NDc2NywianRpIjoiMDIyY2EyZGVmYzMxNGY3MjllNGU0YmMyODliNjYwYmIifQ.44tQtN-rF5vKus71MmuoL_htJr4DnyOdLEj3UzEU4lI"
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZmI1Zjk1ZWY0YzU0ODdhOGQ1N2MwYTZlMWJkNmM0MyIsInR5cCI6InJlZnJlc2giLCJpYXQiOjE3OTY1MzU1OTEsImV4cCI6MTc5Nzc0NTE5MSwianRpIjoiYmVlN2FkYmRmNGU1NGExYThlNGZlN2MwMzY4OWE3ZmEifQ.C7KbiItqDrq2FuHNLAY51ySGo7gkoKBeBQD5Lz2huT4"
         },
         {
           "name": "taxpilot.analytics-consent",
@@ -14,7 +14,7 @@
         },
         {
           "name": "taxpilot.access",
-          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxNjlhMTIzNGI0Y2E0ODBkOTM4OTMxZjM1N2NlMzIzMSIsInR5cCI6ImFjY2VzcyIsImlhdCI6MTc5NjUzNTE2NywiZXhwIjoxNzk2NTM2OTY3LCJqdGkiOiI2YjRjZWEwNzkzYjE0OGYwODEzMGI3M2I5NDJiMTc2MiIsInJvbGUiOiJvd25lciJ9.QWrue-wUwshHiTp4ipwXOQEEm9CDtW4e3uF4SusTgVQ"
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZmI1Zjk1ZWY0YzU0ODdhOGQ1N2MwYTZlMWJkNmM0MyIsInR5cCI6ImFjY2VzcyIsImlhdCI6MTc5NjUzNTU5MSwiZXhwIjoxNzk2NTM3MzkxLCJqdGkiOiJhM2MwMzliZjQ2ODE0MGM4YjIyMzQ0MDIxM2I0NmVlYSIsInJvbGUiOiJvd25lciJ9.4duCpZRle-RrK3ccRmpvmC3a4x6F5JEE5Di5pXdsWpQ"
         }
       ]
     }

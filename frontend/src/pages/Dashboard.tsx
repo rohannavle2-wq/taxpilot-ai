@@ -1,17 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Suspense, lazy } from 'react'
 import { ArrowUpRight, Download, FileText, Receipt, TrendingUp } from 'lucide-react'
 import { api, downloadPdf, type Dashboard as DashboardData } from '../lib/api'
 import { monthLabel, rupees, rupeesCompact, shortDate } from '../lib/format'
@@ -19,7 +8,22 @@ import { track } from '../lib/analytics'
 import AssistantPanel from '../components/AssistantPanel'
 import { Badge, Card, EmptyState, InfoNote, KpiCard, NeedsReview, SectionTitle, Spinner } from '../components/ui'
 
+// Recharts is pulled in only after the page has painted.
+const MonthlyOverviewChart = lazy(() =>
+  import('../components/charts').then((m) => ({ default: m.MonthlyOverviewChart })),
+)
+const CategoryPieChart = lazy(() =>
+  import('../components/charts').then((m) => ({ default: m.CategoryPieChart })),
+)
 const PIE_COLORS = ['#0B2545', '#1B998B', '#3FBFAB', '#2E4B72', '#C3CFDF']
+
+function ChartSkeleton({ height }: { height: number }) {
+  return (
+    <div className="flex items-center justify-center" style={{ height }} aria-hidden>
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-navy-200 border-t-mint-500" />
+    </div>
+  )
+}
 
 export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null)
@@ -114,48 +118,9 @@ export default function Dashboard() {
             <EmptyState title="No entries yet" body="Add an income or expense to start the chart." />
           ) : (
             <div className="h-[240px] w-full sm:h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#1B998B" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#1B998B" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="expenseFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0B2545" stopOpacity={0.18} />
-                      <stop offset="100%" stopColor="#0B2545" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#2E4B72' }} tickLine={false} axisLine={false} />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: '#2E4B72' }}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(value: number) => `${Math.round(value / 100000)}L`}
-                  />
-                  <Tooltip
-                    formatter={(value: number, name: string) => [rupees(value, true), name]}
-                    contentStyle={{ borderRadius: 10, border: '1px solid #E2E8F0', fontSize: 12 }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="income"
-                    name="Income"
-                    stroke="#1B998B"
-                    strokeWidth={2}
-                    fill="url(#incomeFill)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="expenses"
-                    name="Expenses"
-                    stroke="#0B2545"
-                    strokeWidth={2}
-                    fill="url(#expenseFill)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+              <Suspense fallback={<ChartSkeleton height={240} />}>
+                <MonthlyOverviewChart data={chartData} />
+              </Suspense>
             </div>
           )}
         </Card>
@@ -306,27 +271,9 @@ export default function Dashboard() {
           ) : (
             <>
               <div className="h-[180px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={expenseMix}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={44}
-                      outerRadius={70}
-                      paddingAngle={2}
-                      stroke="none"
-                    >
-                      {expenseMix.map((_, index) => (
-                        <Cell key={index} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value: number) => rupees(value, true)}
-                      contentStyle={{ borderRadius: 10, border: '1px solid #E2E8F0', fontSize: 12 }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<ChartSkeleton height={180} />}>
+                  <CategoryPieChart data={expenseMix} />
+                </Suspense>
               </div>
               <div className="space-y-1.5 px-4 pb-4">
                 {expenseMix.map((slice, index) => (

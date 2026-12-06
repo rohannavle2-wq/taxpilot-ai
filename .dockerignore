@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/playwright-report
+**/test-results
+**/.auth
+**/*.db
+**/*.db-wal
+**/*.db-shm
+.git
+.env

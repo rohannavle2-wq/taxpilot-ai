@@ -50,8 +50,10 @@ class EncryptedString(TypeDecorator):
     impl = Text
     cache_ok = True
 
-    def __init__(self, length: int = 512):
-        super().__init__(length=length)
+    def __init__(self, length: int | None = None):
+        # `length` is accepted for readability in the model but deliberately
+        # NOT passed to Text: PostgreSQL rejects TEXT(n).
+        super().__init__()
         self._fernet: Fernet | None = None
 
     @property
