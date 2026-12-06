@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from app.engines.money import D, ZERO, MoneyError, non_negative, q2, round_to_rupee
+from app.engines.money import D, ZERO, MoneyError, non_negative, pct_label, q2, round_to_rupee
 from app.rules import income_tax_rule_set
 
 CESS_NAME = "Health and Education Cess"
@@ -71,7 +71,7 @@ def _slab_breakdown(taxable: Decimal, slabs: list[dict], age_shift: Decimal = ZE
             {
                 "from": str(band_lower),
                 "to": str(band_upper) if band_upper is not None else None,
-                "rate_percent": str((rate * 100).normalize()),
+                "rate_percent": pct_label(rate * 100),
                 "income_in_band": str(q2(amount_in_band)),
                 "tax": str(tax),
             }

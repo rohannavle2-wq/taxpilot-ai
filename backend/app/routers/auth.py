@@ -114,6 +114,6 @@ def demo_session(request: Request, db: Session = Depends(get_db)) -> TokenOut:
     """
     from app.seed import ensure_demo_user
 
-    rate_limit(f"demo:{client_ip(request)}", 10)
+    rate_limit(f"demo:{client_ip(request)}", 30)
     user = ensure_demo_user(db)
     return _issue(user)

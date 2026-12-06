@@ -77,20 +77,23 @@ class Settings(BaseSettings):
         return "off"
 
 
+# Fixed development seed. NOT a secret and NOT used in production: it exists so
+# that two dev processes (the seed script and the API) can decrypt the same rows.
+DEV_FIELD_KEY_SEED = "taxpilot-development-only-field-key"
+
+
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
     # Dev fallback so `uvicorn app.main:app` works out of the box; production
-    # refuses to boot with a generated key (see app.main startup check).
+    # refuses to boot with a generated key (see app.main lifespan check).
     if not s.secret_key:
         s.secret_key = "dev-insecure-" + secrets.token_hex(8)
     if not s.field_encryption_key:
-        # Deterministic dev key derived from process secret; replaced in prod
-        # via TAXPILOT_FIELD_ENCRYPTION_KEY.
         from base64 import urlsafe_b64encode
         import hashlib
 
-        digest = hashlib.sha256(s.secret_key.encode()).digest()
+        digest = hashlib.sha256(DEV_FIELD_KEY_SEED.encode()).digest()
         s.field_encryption_key = urlsafe_b64encode(digest).decode()
     return s
 

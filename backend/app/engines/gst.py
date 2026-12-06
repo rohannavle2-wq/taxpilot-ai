@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 
-from app.engines.money import D, ZERO, MoneyError, non_negative, pct, q2, round_to_rupee
+from app.engines.money import D, ZERO, MoneyError, non_negative, pct, pct_label, q2, round_to_rupee
 from app.rules import gst_allowed_rates, gst_source_for, suggest_gst_rate
 
 
@@ -64,9 +64,9 @@ class InvalidGstRate(MoneyError):
 def _check_rate(rate: Decimal, on: date | None, warnings: list[str]) -> None:
     allowed = gst_allowed_rates(on)
     if rate not in allowed:
-        shown = ", ".join(f"{r.normalize()}%" for r in allowed)
+        shown = ", ".join(f"{pct_label(r)}%" for r in allowed)
         raise InvalidGstRate(
-            f"{rate.normalize()}% is not a GST rate in force on "
+            f"{pct_label(rate)}% is not a GST rate in force on "
             f"{(on or date.today()).isoformat()}. Valid rates: {shown}."
         )
     if rate == Decimal("40"):
@@ -290,10 +290,8 @@ def gst_summary(transactions: list[dict], on: date | None = None) -> dict:
         rate = D(txn.get("gst_rate", 0))
         if rate == 0:
             continue
-        bucket = per_rate.setdefault(
-            str(rate.normalize()),
-            {"rate": str(rate.normalize()), "taxable": ZERO, "tax": ZERO},
-        )
+        key = pct_label(rate)
+        bucket = per_rate.setdefault(key, {"rate": key, "taxable": ZERO, "tax": ZERO})
         bucket["taxable"] += D(txn.get("amount", 0))
         bucket["tax"] += D(txn.get("gst_amount", 0))
         if txn.get("kind") == "income":

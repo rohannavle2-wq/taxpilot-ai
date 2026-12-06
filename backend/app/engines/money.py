@@ -61,6 +61,14 @@ def non_negative(name: str, value: Decimal) -> Decimal:
     return value
 
 
+def pct_label(rate: Decimal) -> str:
+    """Format a GST/tax rate for display: 18, 0.25, 5 — never 1.8E+1."""
+    value = D(rate)
+    if value == value.to_integral_value():
+        return str(int(value))
+    return format(value.normalize(), "f")
+
+
 def inr(amount: Decimal) -> str:
     """Format in Indian digit grouping: 12,34,567.89"""
     amount = q2(amount)

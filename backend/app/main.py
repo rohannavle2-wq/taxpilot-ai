@@ -106,7 +106,13 @@ if DIST.exists():
 
     @app.get("/{full_path:path}")
     async def spa(full_path: str):
+        # Never let the SPA shell swallow an unknown API route: a client must
+        # get a JSON 404, not HTML with a 200.
+        if full_path == "api" or full_path.startswith("api/"):
+            return JSONResponse(
+                status_code=404, content={"error": "not_found", "message": "No such API endpoint"}
+            )
         candidate = DIST / full_path
-        if full_path and candidate.is_file():
+        if full_path and candidate.is_file() and candidate.resolve().is_relative_to(DIST.resolve()):
             return FileResponse(candidate)
         return FileResponse(DIST / "index.html")

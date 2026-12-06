@@ -17,7 +17,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from app.engines.money import D, inr, q2, words_inr
+from app.engines.money import D, inr, pct_label, q2, words_inr
 
 NAVY = colors.HexColor("#0B2545")
 GREEN = colors.HexColor("#1B998B")
@@ -105,7 +105,7 @@ def invoice_pdf(invoice, user) -> bytes:
                 f"{D(item.quantity).normalize():f}",
                 _money(item.unit_price),
                 _money(item.taxable_value),
-                f"{D(item.gst_rate).normalize()}%",
+                f"{pct_label(D(item.gst_rate))}%",
                 _money(item.line_total),
             ]
         )

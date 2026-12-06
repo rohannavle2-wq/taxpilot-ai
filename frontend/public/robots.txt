@@ -1,0 +1,8 @@
+# TaxPilot AI
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /settings
+Disallow: /billing
+
+Sitemap: https://taxpilot.example.com/sitemap.xml
