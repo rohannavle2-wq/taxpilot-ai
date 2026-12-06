@@ -84,7 +84,7 @@ export default function AssistantPanel({ compact = false }: { compact?: boolean 
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 border-b border-navy-100 px-4 py-3">
         <Sparkles className="h-4 w-4 text-mint-500" aria-hidden />
-        <p className="text-sm font-semibold text-navy-800">AI accountant</p>
+        <p className="text-sm font-semibold text-navy-800">AI Accountant</p>
         {status ? (
           <span className="ml-auto flex items-center gap-1 text-[11px] text-navy-500">
             <ShieldCheck className="h-3.5 w-3.5 text-mint-500" aria-hidden />

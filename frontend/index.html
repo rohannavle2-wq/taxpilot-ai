@@ -33,6 +33,45 @@
     />
     <meta name="twitter:image" content="https://taxpilot.example.com/og-image.png" />
 
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://taxpilot.example.com/#organization",
+            "name": "TaxPilot AI",
+            "url": "https://taxpilot.example.com/",
+            "logo": "https://taxpilot.example.com/og-image.png",
+            "areaServed": { "@type": "Country", "name": "India" }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://taxpilot.example.com/#website",
+            "url": "https://taxpilot.example.com/",
+            "name": "TaxPilot AI",
+            "inLanguage": "en-IN",
+            "publisher": { "@id": "https://taxpilot.example.com/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "TaxPilot AI",
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "Web",
+            "url": "https://taxpilot.example.com/",
+            "description": "AI accounting and India taxation for freelancers, startups and small businesses: GST invoices, expenses, financial reports and a tax assistant that cites its sources.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR",
+              "description": "Starter plan is free"
+            },
+            "publisher": { "@id": "https://taxpilot.example.com/#organization" }
+          }
+        ]
+      }
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

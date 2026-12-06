@@ -196,7 +196,7 @@ export default function Expenses() {
                 <tr className="border-b border-navy-100">
                   <th className="th">Date</th>
                   <th className="th">Type</th>
-                  <th className="th">Counterparty</th>
+                  <th className="th">Party</th>
                   <th className="th hidden md:table-cell">Category</th>
                   <th className="th hidden text-right sm:table-cell">GST rate</th>
                   <th className="th text-right">Amount</th>
