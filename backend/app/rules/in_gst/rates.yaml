@@ -1,0 +1,50 @@
+# GST rates — statutory slabs only.
+# ---------------------------------------------------------------------------
+# The *set* of legal GST rates is not in doubt; what changes is which goods and
+# services fall in which slab (see hsn_map.yaml, which is advisory and flagged
+# for CA review). The engine therefore accepts a rate the user picks or that
+# comes from the mapping, and computes the split deterministically.
+version: GST-2025.09
+verified_on: "2026-12-06"
+verification:
+  status: verified
+  verified_by: "Spark build — statutory rate slabs"
+  note: >-
+    Slab set encoded from the GST rate schedule. The 12% and 28% slabs were
+    rationalised for supplies on/after 2025-09-22; both schedules are kept so
+    historical invoices and returns still recompute exactly.
+
+sources:
+  cbic_rates:
+    title: CBIC — GST rate schedules (Chapter-wise)
+    url: https://cbic-gst.gov.in/gst-goods-services-rates.html
+    publisher: Central Board of Indirect Taxes and Customs
+  gst_council:
+    title: GST Council — rate rationalisation decisions
+    url: https://gstcouncil.gov.in/
+    publisher: GST Council Secretariat
+
+schedules:
+  - id: gst-2.0
+    label: Current slabs (supplies on or after 22 Sep 2025)
+    effective_from: "2025-09-22"
+    effective_to: null
+    source: gst_council
+    # Demerit / special rates retained: 0.25% (rough diamonds), 3% (gold,
+    # silver, jewellery), 40% (tobacco, pan masala, luxury).
+    slabs: ["0", "0.25", "3", "5", "18", "40"]
+    split: {mode: half}          # intra-state -> CGST = SGST = rate/2
+  - id: legacy
+    label: Legacy slabs (supplies before 22 Sep 2025)
+    effective_from: "2017-07-01"
+    effective_to: "2025-09-21"
+    source: cbic_rates
+    slabs: ["0", "0.25", "3", "5", "12", "18", "28"]
+    split: {mode: half}
+
+notes:
+  - "Intra-state supply: CGST and SGST each get half the rate."
+  - "Inter-state supply: IGST gets the full rate."
+  - "Zero-rated exports are 0% with ITC available — not modelled here, flagged."
+  - "Rate applicable to a specific HSN/SAC must be confirmed against the
+     current CBIC schedule: hsn_map.yaml is a suggestion, never authoritative."

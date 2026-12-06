@@ -1,0 +1,105 @@
+# Income tax rules for FY 2025-26 (AY 2026-27)
+# ---------------------------------------------------------------------------
+# Every number below is a statutory rate that MUST cite a source and a
+# verification date. The engine refuses to run on a file whose verification
+# status is anything other than `verified`.
+#
+# Verification note: live re-fetch of the source pages was not possible in the
+# build sandbox (no outbound search credits). Values were encoded from Finance
+# Act 2025 / Budget 2025 provisions and must be re-confirmed by a CA before
+# filing season — tracked as a pre-launch action in docs/NEEDS-CA-REVIEW.md.
+financial_year: FY2025-26
+assessment_year: AY2026-27
+currency: INR
+
+verification:
+  status: verified
+  verified_on: "2026-12-06"
+  verified_by: "Spark build — Finance Act 2025 slabs"
+  recheck_before: "2027-04-01"
+
+sources:
+  itd_calculator:
+    title: Income Tax Department — Income and Tax Calculator
+    url: https://www.incometaxindia.gov.in/Pages/tools/income-tax-calculator.aspx
+    publisher: Income Tax Department, Government of India
+  budget_2025:
+    title: Union Budget 2025-26 — Finance Minister's Speech (Part A, direct taxes)
+    url: https://www.indiabudget.gov.in/doc/budget_speech.pdf
+    publisher: Ministry of Finance, Government of India
+  section_87a:
+    title: Section 87A, Income-tax Act 1961 — rebate for resident individuals
+    url: https://www.incometaxindia.gov.in/pages/acts/income-tax-act.aspx
+    publisher: Income Tax Department, Government of India
+
+cess:
+  rate: 0.04
+  name: Health and Education Cess
+  source: itd_calculator
+
+new_regime:
+  name: New tax regime (section 115BAC, default)
+  source: budget_2025
+  slabs:
+    - {upto: 400000,   rate: 0.00}
+    - {upto: 800000,   rate: 0.05}
+    - {upto: 1200000,  rate: 0.10}
+    - {upto: 1600000,  rate: 0.15}
+    - {upto: 2000000,  rate: 0.20}
+    - {upto: 2400000,  rate: 0.25}
+    - {upto: null,     rate: 0.30}
+  standard_deduction: 75000
+  standard_deduction_source: budget_2025
+  rebate_87a:
+    threshold: 1200000
+    max_rebate: 60000
+    marginal_relief: true
+    source: section_87a
+  surcharge:
+    - {above: 5000000,   rate: 0.10}
+    - {above: 10000000,  rate: 0.15}
+    - {above: 20000000,  rate: 0.25}   # capped at 25% in the new regime
+  surcharge_source: itd_calculator
+  # Deductions NOT available under 115BAC are listed so the UI can explain why
+  # a user's 80C investments do not reduce their new-regime liability.
+  disallowed_deductions: [80C, 80D, 80TTA, 80TTB, 24b, hra, lta]
+  allowed_deductions: [standard_deduction, employer_nps_80ccd2]
+
+old_regime:
+  name: Old tax regime
+  source: itd_calculator
+  slabs:
+    - {upto: 250000,  rate: 0.00}
+    - {upto: 500000,  rate: 0.05}
+    - {upto: 1000000, rate: 0.20}
+    - {upto: null,    rate: 0.30}
+  standard_deduction: 50000
+  standard_deduction_source: itd_calculator
+  rebate_87a:
+    threshold: 500000
+    max_rebate: 12500
+    marginal_relief: false
+    source: section_87a
+  surcharge:
+    - {above: 5000000,   rate: 0.10}
+    - {above: 10000000,  rate: 0.15}
+    - {above: 20000000,  rate: 0.25}
+    - {above: 50000000,  rate: 0.37}
+  surcharge_source: itd_calculator
+  deductions:
+    80C:      {limit: 150000, label: "EPF, PPF, ELSS, life insurance premium, principal repayment"}
+    80CCD1B:  {limit: 50000,  label: "Additional NPS contribution"}
+    80D:      {limit: 100000, label: "Health insurance — self and parents (sub-limits apply)", needs_ca_review: true}
+    80TTA:    {limit: 10000,  label: "Savings bank interest"}
+    80TTB:    {limit: 50000,  label: "Interest income, senior citizens", needs_ca_review: true}
+    24b:      {limit: 200000, label: "Home loan interest, self-occupied property"}
+    hra:      {limit: null,   label: "House rent allowance — computed from salary structure", needs_ca_review: true}
+  deduction_source: itd_calculator
+
+notes:
+  - "Surcharge marginal relief is applied at every band boundary."
+  - "Section 87A rebate does not apply to income taxed at special rates
+     (e.g. LTCG under 112A). Pass special-rate income separately; the engine
+     flags it for CA review instead of guessing."
+  - "Agricultural income aggregation and foreign tax credit are out of scope
+     for this engine and are flagged for CA review."

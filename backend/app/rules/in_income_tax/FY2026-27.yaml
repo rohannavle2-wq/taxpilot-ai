@@ -1,0 +1,49 @@
+# Income tax rules for FY 2026-27 (AY 2027-28)
+# ---------------------------------------------------------------------------
+# DELIBERATELY NOT USABLE FOR CALCULATION.
+#
+# As of the build date (2026-12-06) the Finance Act 2026 rates had not been
+# re-verified against an official source from inside this environment, so this
+# file carries status `needs_ca_review` and the engine raises
+# RulesNotVerifiedError for it. The UI renders a "Needs CA review" card
+# instead of a number — per the product rule that unverifiable figures are
+# never guessed.
+#
+# To enable: confirm every value against the Finance Act 2026 / CBDT
+# notification, set `verification.status: verified` and `verified_on` to the
+# date a CA signed off, then fill in the values below.
+financial_year: FY2026-27
+assessment_year: AY2027-28
+currency: INR
+
+verification:
+  status: needs_ca_review
+  verified_on: null
+  verified_by: null
+  blocking_reason: >-
+    Finance Act 2026 slab and rebate limits were not verified against an
+    official source during the build. Populate from the Act and get CA sign-off.
+
+sources:
+  itd_calculator:
+    title: Income Tax Department — Income and Tax Calculator
+    url: https://www.incometaxindia.gov.in/Pages/tools/income-tax-calculator.aspx
+    publisher: Income Tax Department, Government of India
+
+# Values intentionally left null — the engine refuses the file while unverified.
+new_regime:
+  name: New tax regime (section 115BAC)
+  slabs: null
+  standard_deduction: null
+  rebate_87a: null
+  surcharge: null
+
+old_regime:
+  name: Old tax regime
+  slabs: null
+  standard_deduction: null
+  rebate_87a: null
+  surcharge: null
+
+cess:
+  rate: null

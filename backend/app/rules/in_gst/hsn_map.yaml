@@ -1,0 +1,66 @@
+# HSN/SAC -> GST rate suggestions.
+# ---------------------------------------------------------------------------
+# ADVISORY ONLY. This map is deliberately marked `needs_ca_review`: mapping a
+# good or service to a GST slab is a legal determination that depends on the
+# exact description, and the 2025 rate rationalisation moved many items. The
+# API never uses this map to produce a number without saying so: it returns
+# `confidence: suggestion` + `needs_ca_review: true`, and the UI asks the user
+# (or their CA) to confirm the rate before an invoice is issued.
+status: needs_ca_review
+verified_on: null
+last_edited: "2026-12-06"
+rationale: >-
+  Suggest-then-confirm. Rate for a specific HSN/SAC must be confirmed against
+  the current CBIC schedule before use on a tax invoice.
+
+common_categories:
+  - key: professional_services
+    label: Professional / consulting services (SAC 9983)
+    hsn_sac: "9983"
+    rate: 18
+    note: Most B2B professional services are 18%. Confirm for your exact SAC.
+  - key: it_services
+    label: IT and software development services (SAC 998314)
+    hsn_sac: "998314"
+    rate: 18
+    note: Export of services is zero-rated with LUT — not handled here.
+  - key: restaurant_service
+    label: Restaurant service, non-AC (SAC 996331)
+    hsn_sac: "996331"
+    rate: 5
+    note: Rate and ITC eligibility vary by premises type. Confirm.
+  - key: goods_transport
+    label: Goods transport agency (SAC 9965)
+    hsn_sac: "9965"
+    rate: 5
+    note: Often under reverse charge for the recipient. Confirm.
+  - key: rent_commercial
+    label: Renting of commercial property (SAC 997212)
+    hsn_sac: "997212"
+    rate: 18
+    note: Residential renting to an unregistered person is exempt. Confirm.
+  - key: medicine
+    label: Medicines / pharmaceuticals (HSN 3004)
+    hsn_sac: "3004"
+    rate: 5
+    note: Slab depends on the specific formulation. Confirm against the schedule.
+  - key: textile_apparel
+    label: Readymade garments (HSN 6109/6203)
+    hsn_sac: "6109"
+    rate: 5
+    note: Price-threshold rules applied historically. Confirm current position.
+  - key: gold_jewellery
+    label: Gold jewellery (HSN 7113)
+    hsn_sac: "7113"
+    rate: 3
+    note: Special rate. Making charges may be taxed differently. Confirm.
+  - key: tobacco
+    label: Tobacco products (HSN 2402)
+    hsn_sac: "2402"
+    rate: 40
+    note: Demerit rate plus compensation cess. Confirm — cess not modelled.
+  - key: hotel_rooms
+    label: Hotel accommodation (SAC 996311)
+    hsn_sac: "996311"
+    rate: 5
+    note: Slab depends on room tariff. Confirm.
